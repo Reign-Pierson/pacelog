@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Run Details · PaceLog</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="run">
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">&#9650;</span> PaceLog</a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html" data-page="dashboard">Dashboard</a></li>
+        <li><a href="log.html" data-page="log">Log Run</a></li>
+        <li><a href="history.html" data-page="history">History</a></li>
+        <li><a href="plan.html" data-page="plan">Plan</a></li>
+        <li><a href="progress.html" data-page="progress">Progress</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="page-head">
+      <div>
+        <p class="eyebrow"><a href="history.html" class="link">&larr; Back to history</a></p>
+        <h1 id="run-title">Run details</h1>
+      </div>
+      <div class="btn-row" id="run-actions"></div>
+    </section>
+
+    <div id="run-details"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">PaceLog &middot; CPSC 349 Final Project &middot; Charles Reign Pierson &middot; <span id="year"></span></div>
+  </footer>
+  <script src="js/common.js"></script>
+  <script src="js/run.js"></script>
+</body>
+</html>

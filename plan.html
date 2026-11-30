@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Training Plan · PaceLog</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="plan">
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">&#9650;</span> PaceLog</a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html" data-page="dashboard">Dashboard</a></li>
+        <li><a href="log.html" data-page="log">Log Run</a></li>
+        <li><a href="history.html" data-page="history">History</a></li>
+        <li><a href="plan.html" data-page="plan">Plan</a></li>
+        <li><a href="progress.html" data-page="progress">Progress</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="page-head">
+      <div>
+        <p class="eyebrow">Goal race &amp; weekly plan</p>
+        <h1>Training plan</h1>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2 id="goal-form-title">Set your goal race</h2>
+        <form id="goal-form" class="form" novalidate>
+          <div class="form-row">
+            <label for="race-name">Race name</label>
+            <input type="text" id="race-name" maxlength="60" placeholder="LA Marathon" required>
+            <p class="error" data-error-for="race-name"></p>
+          </div>
+          <div class="form-cols">
+            <div class="form-row">
+              <label for="race-distance">Distance</label>
+              <select id="race-distance"></select>
+            </div>
+            <div class="form-row">
+              <label for="race-date">Race date</label>
+              <input type="date" id="race-date" required>
+              <p class="error" data-error-for="race-date"></p>
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="goal-time">Goal finish time (h:mm:ss)</label>
+            <input type="text" id="goal-time" placeholder="3:55:00" autocomplete="off" required>
+            <p class="error" data-error-for="goal-time"></p>
+            <p class="hint" id="goal-pace-hint"></p>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary" id="goal-submit">Build my plan</button>
+            <button type="button" class="btn btn-ghost danger-text" id="goal-clear" hidden>Remove goal</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Pace calculator</h2>
+        <form id="calc-form" class="form">
+          <div class="form-cols">
+            <div class="form-row">
+              <label for="calc-distance">Distance</label>
+              <select id="calc-distance"></select>
+            </div>
+            <div class="form-row">
+              <label for="calc-time">Finish time</label>
+              <input type="text" id="calc-time" placeholder="1:55:00" autocomplete="off">
+            </div>
+          </div>
+        </form>
+        <div id="calc-result" class="calc-result" aria-live="polite">
+          <p class="muted">Enter a distance and time to see your pace and predicted times for other races.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="card" id="paces-card" hidden>
+      <h2>Your training paces</h2>
+      <div class="pace-chips" id="pace-chips"></div>
+    </section>
+
+    <section class="card table-card" id="plan-card" hidden>
+      <div class="card-head">
+        <h2 id="plan-title">Weekly plan</h2>
+        <span class="muted" id="plan-meta"></span>
+      </div>
+      <table class="plan-table">
+        <thead>
+          <tr>
+            <th scope="col">Week</th>
+            <th scope="col">Phase</th>
+            <th scope="col" class="num">Target</th>
+            <th scope="col" class="num">Long run</th>
+            <th scope="col">Key workout</th>
+            <th scope="col">Logged</th>
+          </tr>
+        </thead>
+        <tbody id="plan-rows"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">PaceLog &middot; CPSC 349 Final Project &middot; Charles Reign Pierson &middot; <span id="year"></span></div>
+  </footer>
+  <script src="js/common.js"></script>
+  <script src="js/plan.js"></script>
+</body>
+</html>
