@@ -1,156 +1,94 @@
-/* Log Run: add a new run or edit an existing one (?id=...) with live pace preview */
+// ===================================================
+// log.js — Log Run page
+// Creates a new run, or edits one if the URL has ?id=
+// ===================================================
 
-const EFFORT_LABELS = {
-  1: 'Very easy', 2: 'Very easy', 3: 'Easy', 4: 'Easy', 5: 'Moderate',
-  6: 'Moderate', 7: 'Hard', 8: 'Hard', 9: 'Very hard', 10: 'All out',
-};
+// Get the form inputs
+const form = document.getElementById('run-form');
+const dateInput = document.getElementById('date');
+const typeInput = document.getElementById('type');
+const milesInput = document.getElementById('miles');
+const timeInput = document.getElementById('time');
+const effortInput = document.getElementById('effort');
+const notesInput = document.getElementById('notes');
+const errorText = document.getElementById('form-error');
 
-document.addEventListener('DOMContentLoaded', () => {
-  const form = $('#run-form');
-  const fields = {
-    date: $('#date'),
-    type: $('#type'),
-    distance: $('#distance'),
-    duration: $('#duration'),
-    effort: $('#effort'),
-    notes: $('#notes'),
-  };
+// Default the date to today
+dateInput.value = todayText();
 
-  fields.type.append(...RUN_TYPES.map((t) => h('option', { value: t }, t)));
-  fields.date.value = toISO(today());
-  fields.date.max = toISO(today());
+// ---------- Edit mode: log.html?id=123 ----------
+const editId = new URLSearchParams(window.location.search).get('id');
 
-  // Edit mode
-  const editId = new URLSearchParams(location.search).get('id');
-  const existing = editId ? Store.getRun(editId) : null;
-  if (editId && !existing) {
-    $('#form-title').textContent = 'Run not found';
-    form.replaceChildren(h('p', {}, 'That run doesn’t exist anymore. '), h('a', { class: 'btn btn-primary', href: 'log.html' }, 'Log a new run'));
+if (editId) {
+  const run = getRuns().find((r) => r.id === editId);
+  if (run) {
+    document.getElementById('page-title').textContent = 'Edit run';
+    document.getElementById('save-btn').textContent = 'Save changes';
+    dateInput.value = run.date;
+    typeInput.value = run.type;
+    milesInput.value = run.miles;
+    timeInput.value = secondsToTime(run.seconds);
+    effortInput.value = run.effort;
+    notesInput.value = run.notes;
+  }
+}
+
+// ---------- Live updates while typing ----------
+function updatePacePreview() {
+  const miles = Number(milesInput.value);
+  const seconds = timeToSeconds(timeInput.value);
+  const pace = miles > 0 && seconds > 0 ? secondsToTime(seconds / miles) : '--';
+  document.getElementById('pace-preview').textContent = pace;
+}
+
+function updateEffortLabel() {
+  document.getElementById('effort-value').textContent = effortInput.value;
+}
+
+milesInput.addEventListener('input', updatePacePreview);
+timeInput.addEventListener('input', updatePacePreview);
+effortInput.addEventListener('input', updateEffortLabel);
+
+updatePacePreview();
+updateEffortLabel();
+
+// ---------- Save the run ----------
+form.addEventListener('submit', (event) => {
+  event.preventDefault(); // stop the page from reloading
+
+  const miles = Number(milesInput.value);
+  const seconds = timeToSeconds(timeInput.value);
+
+  // Check the inputs
+  if (miles <= 0) {
+    errorText.textContent = 'Enter a distance greater than 0.';
     return;
   }
-  if (existing) {
-    $('#form-title').textContent = 'Edit run';
-    document.title = 'Edit Run · PaceLog';
-    $('#submit-btn').textContent = 'Save changes';
-    fields.date.value = existing.date;
-    fields.type.value = existing.type;
-    fields.distance.value = existing.distance;
-    fields.duration.value = formatTime(existing.duration);
-    fields.effort.value = existing.effort;
-    fields.notes.value = existing.notes || '';
+  if (seconds <= 0) {
+    errorText.textContent = 'Enter a time like 45:30 or 1:05:00.';
+    return;
   }
 
-  // Everything else logged (excluding the run being edited) for the "vs average" comparison
-  const others = Store.getRuns().filter((r) => r.id !== editId);
-  const othersMiles = others.reduce((s, r) => s + r.distance, 0);
-  const avgPace = othersMiles ? others.reduce((s, r) => s + r.duration, 0) / othersMiles : NaN;
-  const gp = goalPace(Store.getGoal());
+  // Build the run object from the form
+  const run = {
+    id: editId || String(Date.now()), // new runs get a unique id
+    date: dateInput.value,
+    type: typeInput.value,
+    miles: miles,
+    seconds: seconds,
+    effort: Number(effortInput.value),
+    notes: notesInput.value.trim(),
+  };
 
-  function compare(el, pace, target) {
-    el.className = '';
-    if (!isFinite(pace) || !isFinite(target)) return;
-    const diff = Math.round(pace - target);
-    if (Math.abs(diff) < 1) {
-      el.textContent = 'Right on it';
-      return;
-    }
-    el.textContent = `${formatTime(Math.abs(diff))} ${diff < 0 ? 'faster' : 'slower'}`;
-    el.className = diff < 0 ? 'faster' : 'slower';
+  // Add it to the list (or replace the old one when editing)
+  let runs = getRuns();
+  if (editId) {
+    runs = runs.map((r) => (r.id === editId ? run : r));
+  } else {
+    runs.push(run);
   }
+  saveRuns(runs);
 
-  function updatePreview() {
-    const distance = parseFloat(fields.distance.value);
-    const duration = parseTime(fields.duration.value);
-    const pace = distance > 0 && duration > 0 ? duration / distance : NaN;
-
-    $('#preview-pace').textContent = formatPace(pace);
-    $('#preview-km').textContent = isFinite(pace) ? `${formatPace(pace / 1.609344)} /km` : '—';
-
-    const goalEl = $('#preview-goal');
-    if (isFinite(gp)) {
-      goalEl.textContent = '—';
-      compare(goalEl, pace, gp);
-    }
-    const avgEl = $('#preview-avg');
-    avgEl.textContent = isFinite(avgPace) ? '—' : 'No other runs yet';
-    compare(avgEl, pace, avgPace);
-  }
-
-  function updateEffort() {
-    $('#effort-value').textContent = fields.effort.value;
-    $('#effort-label').textContent = `· ${EFFORT_LABELS[fields.effort.value]}`;
-  }
-
-  function updateNotesCount() {
-    $('#notes-count').textContent = fields.notes.value.length;
-  }
-
-  function setError(name, message) {
-    const input = fields[name];
-    const box = $(`[data-error-for="${name}"]`);
-    input.classList.toggle('invalid', Boolean(message));
-    input.setAttribute('aria-invalid', message ? 'true' : 'false');
-    if (box) box.textContent = message || '';
-  }
-
-  function validate() {
-    let ok = true;
-    const date = fields.date.value;
-    if (!date) {
-      setError('date', 'Pick a date.');
-      ok = false;
-    } else if (toDate(date) > today()) {
-      setError('date', 'You can’t log a run in the future.');
-      ok = false;
-    } else setError('date', '');
-
-    const distance = parseFloat(fields.distance.value);
-    if (!(distance > 0) || distance > 200) {
-      setError('distance', 'Enter a distance between 0.1 and 200 miles.');
-      ok = false;
-    } else setError('distance', '');
-
-    const duration = parseTime(fields.duration.value);
-    if (!isFinite(duration)) {
-      setError('duration', 'Use mm:ss or h:mm:ss, like 52:10 or 1:45:00.');
-      ok = false;
-    } else if (distance > 0 && duration / distance < 180) {
-      setError('duration', 'That’s faster than 3:00/mi. Double-check the time.');
-      ok = false;
-    } else setError('duration', '');
-
-    return ok;
-  }
-
-  form.addEventListener('input', (e) => {
-    if (e.target === fields.effort) updateEffort();
-    if (e.target === fields.notes) updateNotesCount();
-    if (e.target === fields.distance || e.target === fields.duration) updatePreview();
-    if (e.target.classList.contains('invalid')) validate();
-  });
-
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    if (!validate()) {
-      form.querySelector('.invalid')?.focus();
-      return;
-    }
-    const run = {
-      id: existing ? existing.id : uid(),
-      date: fields.date.value,
-      type: fields.type.value,
-      distance: Math.round(parseFloat(fields.distance.value) * 100) / 100,
-      duration: parseTime(fields.duration.value),
-      effort: Number(fields.effort.value),
-      notes: fields.notes.value.trim(),
-      createdAt: existing ? existing.createdAt : Date.now(),
-    };
-    Store.saveRun(run);
-    flash(existing ? 'Run updated' : 'Run saved');
-    location.href = `run.html?id=${encodeURIComponent(run.id)}`;
-  });
-
-  updateEffort();
-  updateNotesCount();
-  updatePreview();
+  // Go to the history page
+  window.location.href = 'history.html';
 });

@@ -3,42 +3,42 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Run Details · PaceLog</title>
+  <title>Run Details - PaceLog</title>
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body data-page="run">
-  <header class="site-header">
-    <nav class="nav container" aria-label="Main">
-      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">&#9650;</span> PaceLog</a>
-      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle menu">
-        <span></span><span></span><span></span>
-      </button>
-      <ul class="nav-links" id="nav-links">
-        <li><a href="index.html" data-page="dashboard">Dashboard</a></li>
-        <li><a href="log.html" data-page="log">Log Run</a></li>
-        <li><a href="history.html" data-page="history">History</a></li>
-        <li><a href="plan.html" data-page="plan">Plan</a></li>
-        <li><a href="progress.html" data-page="progress">Progress</a></li>
-      </ul>
+<body>
+  <header class="header">
+    <a href="index.html" class="logo">PaceLog</a>
+    <nav>
+      <a href="index.html">Dashboard</a>
+      <a href="log.html">Log Run</a>
+      <a href="history.html">History</a>
+      <a href="plan.html">Plan</a>
+      <a href="progress.html">Progress</a>
     </nav>
   </header>
 
-  <main class="container">
-    <section class="page-head">
-      <div>
-        <p class="eyebrow"><a href="history.html" class="link">&larr; Back to history</a></p>
-        <h1 id="run-title">Run details</h1>
-      </div>
-      <div class="btn-row" id="run-actions"></div>
+  <main>
+    <h1 id="run-title">Run details</h1>
+
+    <!-- run.js fills in each value by its id -->
+    <section class="stats">
+      <div class="stat"><p class="stat-label">Distance</p><p class="stat-value" id="run-miles"></p></div>
+      <div class="stat"><p class="stat-label">Time</p><p class="stat-value" id="run-time"></p></div>
+      <div class="stat"><p class="stat-label">Pace</p><p class="stat-value" id="run-pace"></p></div>
+      <div class="stat"><p class="stat-label">Effort</p><p class="stat-value" id="run-effort"></p></div>
     </section>
 
-    <div id="run-details"></div>
+    <section class="card">
+      <h2>Notes</h2>
+      <p id="run-notes"></p>
+    </section>
+
+    <a class="btn" id="edit-link" href="#">Edit</a>
+    <button class="btn btn-outline" id="delete-btn">Delete</button>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">PaceLog &middot; CPSC 349 Final Project &middot; Charles Reign Pierson &middot; <span id="year"></span></div>
-  </footer>
-  <script src="js/common.js"></script>
+  <script src="js/storage.js"></script>
   <script src="js/run.js"></script>
 </body>
 </html>

@@ -3,83 +3,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Progress · PaceLog</title>
+  <title>Progress - PaceLog</title>
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body data-page="progress">
-  <header class="site-header">
-    <nav class="nav container" aria-label="Main">
-      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">&#9650;</span> PaceLog</a>
-      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle menu">
-        <span></span><span></span><span></span>
-      </button>
-      <ul class="nav-links" id="nav-links">
-        <li><a href="index.html" data-page="dashboard">Dashboard</a></li>
-        <li><a href="log.html" data-page="log">Log Run</a></li>
-        <li><a href="history.html" data-page="history">History</a></li>
-        <li><a href="plan.html" data-page="plan">Plan</a></li>
-        <li><a href="progress.html" data-page="progress">Progress</a></li>
-      </ul>
+<body>
+  <header class="header">
+    <a href="index.html" class="logo">PaceLog</a>
+    <nav>
+      <a href="index.html">Dashboard</a>
+      <a href="log.html">Log Run</a>
+      <a href="history.html">History</a>
+      <a href="plan.html">Plan</a>
+      <a href="progress.html" class="active">Progress</a>
     </nav>
   </header>
 
-  <main class="container">
-    <section class="page-head">
-      <div>
-        <p class="eyebrow">How your training is trending</p>
-        <h1>Progress</h1>
-      </div>
-      <div class="form-row inline">
-        <label for="range">Show last</label>
-        <select id="range">
-          <option value="8">8 weeks</option>
-          <option value="12" selected>12 weeks</option>
-          <option value="24">24 weeks</option>
-        </select>
-      </div>
+  <main>
+    <h1>Progress</h1>
+
+    <section class="stats" id="stats"></section>
+
+    <section class="card">
+      <h2>Miles per week (last 8 weeks)</h2>
+      <!-- Each bar is a div. progress.js sets its height. -->
+      <div class="bar-chart" id="weekly-chart"></div>
     </section>
 
-    <div id="progress-empty" class="card empty" hidden></div>
-
-    <div id="progress-content">
-      <section class="stat-grid" id="pb-grid" aria-label="Personal bests"></section>
-
-      <section class="card">
-        <div class="card-head">
-          <h2>Weekly mileage</h2>
-          <div class="legend">
-            <span><i class="swatch swatch-bar"></i>Logged</span>
-            <span id="legend-target"><i class="swatch swatch-target"></i>Plan target</span>
-          </div>
-        </div>
-        <div class="chart" id="mileage-chart"></div>
-      </section>
-
-      <div class="grid-2">
-        <section class="card">
-          <div class="card-head">
-            <h2>Pace trend</h2>
-            <div class="legend">
-              <span><i class="swatch swatch-line"></i>Run pace</span>
-              <span id="legend-goal"><i class="swatch swatch-goal"></i>Goal pace</span>
-            </div>
-          </div>
-          <div class="chart" id="pace-chart"></div>
-          <p class="hint">Higher on the chart = faster. The line is a 3-run average.</p>
-        </section>
-
-        <section class="card">
-          <h2>Miles by run type</h2>
-          <div id="type-breakdown" class="type-bars"></div>
-        </section>
-      </div>
-    </div>
+    <section class="card">
+      <h2>Miles by run type</h2>
+      <div id="type-chart"></div>
+    </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">PaceLog &middot; CPSC 349 Final Project &middot; Charles Reign Pierson &middot; <span id="year"></span></div>
-  </footer>
-  <script src="js/common.js"></script>
+  <script src="js/storage.js"></script>
   <script src="js/progress.js"></script>
 </body>
 </html>

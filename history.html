@@ -3,78 +3,58 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Run History · PaceLog</title>
+  <title>History - PaceLog</title>
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body data-page="history">
-  <header class="site-header">
-    <nav class="nav container" aria-label="Main">
-      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">&#9650;</span> PaceLog</a>
-      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle menu">
-        <span></span><span></span><span></span>
-      </button>
-      <ul class="nav-links" id="nav-links">
-        <li><a href="index.html" data-page="dashboard">Dashboard</a></li>
-        <li><a href="log.html" data-page="log">Log Run</a></li>
-        <li><a href="history.html" data-page="history">History</a></li>
-        <li><a href="plan.html" data-page="plan">Plan</a></li>
-        <li><a href="progress.html" data-page="progress">Progress</a></li>
-      </ul>
+<body>
+  <header class="header">
+    <a href="index.html" class="logo">PaceLog</a>
+    <nav>
+      <a href="index.html">Dashboard</a>
+      <a href="log.html">Log Run</a>
+      <a href="history.html" class="active">History</a>
+      <a href="plan.html">Plan</a>
+      <a href="progress.html">Progress</a>
     </nav>
   </header>
 
-  <main class="container">
-    <section class="page-head">
-      <div>
-        <p class="eyebrow" id="history-summary">&nbsp;</p>
-        <h1>Run history</h1>
-      </div>
-      <a class="btn btn-primary" href="log.html">+ Log a run</a>
+  <main>
+    <h1>Run history</h1>
+
+    <!-- Search + filter. history.js re-draws the table when these change. -->
+    <section class="card filters">
+      <input type="text" id="search" placeholder="Search notes...">
+      <select id="type-filter">
+        <option value="All">All types</option>
+        <option>Easy</option>
+        <option>Long</option>
+        <option>Tempo</option>
+        <option>Intervals</option>
+        <option>Race</option>
+      </select>
+      <span class="muted" id="summary"></span>
     </section>
 
-    <section class="card toolbar" aria-label="Filter runs">
-      <div class="form-row grow">
-        <label for="search">Search</label>
-        <input type="search" id="search" placeholder="Search notes or type...">
-      </div>
-      <div class="form-row">
-        <label for="filter-type">Type</label>
-        <select id="filter-type"><option value="all">All types</option></select>
-      </div>
-      <div class="form-row">
-        <label for="sort">Sort by</label>
-        <select id="sort">
-          <option value="newest">Newest first</option>
-          <option value="oldest">Oldest first</option>
-          <option value="longest">Longest distance</option>
-          <option value="fastest">Fastest pace</option>
-        </select>
-      </div>
-    </section>
-
-    <section class="card table-card">
-      <table class="run-table">
+    <section class="card">
+      <table>
         <thead>
           <tr>
-            <th scope="col">Date</th>
-            <th scope="col">Type</th>
-            <th scope="col" class="num">Distance</th>
-            <th scope="col" class="num">Time</th>
-            <th scope="col" class="num">Pace</th>
-            <th scope="col" class="num">Effort</th>
-            <th scope="col"><span class="sr-only">Actions</span></th>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Miles</th>
+            <th>Time</th>
+            <th>Pace</th>
+            <th></th>
           </tr>
         </thead>
+        <!-- Rows are added here by history.js -->
         <tbody id="run-rows"></tbody>
       </table>
-      <div id="history-empty" class="empty" hidden></div>
+      <p class="muted" id="no-runs"></p>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">PaceLog &middot; CPSC 349 Final Project &middot; Charles Reign Pierson &middot; <span id="year"></span></div>
-  </footer>
-  <script src="js/common.js"></script>
+  <script src="js/storage.js"></script>
   <script src="js/history.js"></script>
 </body>
 </html>
